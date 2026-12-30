@@ -24,9 +24,9 @@ A row is `done` only after its check has run and passed on merged code.
 | 7 | Report export: Markdown, JSON, CSV | Backend | done | `tests/unit/test_services_reports.py` |
 | 8 | Rule-based recommendations with evidence | Optimization | done | `tests/unit/test_diag_rules.py`, `tests/integration/test_diag_pipeline.py` |
 | 8 | LLM diagnostic agent with checked claims | Optimization | done | `tests/unit/test_diag_agent.py` (stub server, no live provider) |
-| 9 | Dashboard: six pages | Frontend | todo | |
+| 9 | Dashboard: six pages | Frontend | done | `tests/unit/test_ui_*.py`; all pages opened in a real browser on real data |
 | 10 | Integration and end-to-end tests | Testing | todo | |
-| 10 | Real benchmark (SciFact) | Orchestrator | todo | |
+| 10 | Real benchmark (SciFact) | Orchestrator | done | `scripts/benchmark_scifact.py`; `docs/benchmarks/scifact.json` |
 | 10 | Security and code-quality review | Orchestrator | todo | |
 | 10 | README and documentation | Documentation | todo | |
 | 10 | Fresh clone works; remote matches local | Orchestrator | todo | |

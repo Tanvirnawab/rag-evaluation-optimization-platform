@@ -2,7 +2,7 @@
 
 This platform measures how well a retrieval-augmented generation (RAG) pipeline finds evidence and answers questions, and compares pipelines on the same data. It is for engineers who tune chunking, search, reranking or prompts and want numbers instead of impressions.
 
-<!-- SCREENSHOT -->
+![Compare page: three pipelines scored on the sample dataset, with the best value per metric starred](docs/images/compare.png)
 
 ## What you can do
 
@@ -107,7 +107,28 @@ Do not use mock-mode answer scores to judge answer quality. The mock copies its 
 
 ## Results
 
-<!-- RESULTS -->
+Both tables come from real runs on a laptop CPU. The scripts in `scripts/` reproduce them.
+
+**SciFact (BEIR), 5,183 documents, 300 test queries, k = 10.** The model card of `bge-small-en-v1.5` publishes an NDCG@10 of 0.7128 for this dataset. The dense run gives 0.7127, so the retrieval metrics here agree with an outside reference.
+
+| Pipeline | Recall@10 | MRR | NDCG@10 | Median latency |
+|---|---|---|---|---|
+| Dense | 0.836 | 0.682 | 0.713 | 25 ms |
+| Hybrid | 0.853 | 0.697 | **0.732** | 26 ms |
+| Hybrid + rerank | 0.836 | 0.667 | 0.701 | 1,928 ms |
+
+**Bundled sample, 12 documents, 40 questions, k = 5.** Run through the API in Docker.
+
+| Pipeline | Recall@5 | MRR | NDCG@5 | Median latency |
+|---|---|---|---|---|
+| Dense, chunks of 800 characters | 0.963 | 0.901 | 0.910 | 16 ms |
+| Dense, 400 | 0.988 | 0.897 | 0.910 | 15 ms |
+| Hybrid, 400 | **1.000** | 0.902 | 0.924 | 16 ms |
+| Hybrid + rerank, 400 | 0.963 | **0.975** | **0.965** | 488 ms |
+
+Reranking helps on the sample and hurts on SciFact. That is why you should measure on your own data. Other programs ran on the laptop at the same time, so read the latencies as rough values.
+
+The full reports are in [docs/benchmarks](docs/benchmarks). Answer scores in them are heuristic and come from the mock generator. No live LLM has been measured.
 
 ## Limits
 
