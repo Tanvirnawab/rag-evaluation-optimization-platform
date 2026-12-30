@@ -24,7 +24,7 @@ Run exactly one API process per database. The worker thread lives in the API pro
 
 Put settings in a file named `.env` in the repository root. [`.env.example`](../.env.example) is a template. After a change, run `docker compose up -d`.
 
-Set them in the file, not in your shell. The `api` container reads `.env` directly. An `API_KEY` that exists only in the shell reaches the dashboard but not the API, which then stays open.
+Set them in the file, not in your shell. The `api` container reads `.env` directly. Of the variables in your shell, only `API_KEY`, `POSTGRES_PASSWORD` and `INSTALL_JUDGES` have an effect, and they win over the file.
 
 ### Storage and models
 
@@ -170,7 +170,7 @@ Publish the API only if other machines need it. Give it its own host name and al
 Data that leaves the machine:
 
 - With an LLM key, the provider receives questions, retrieved text, answers and reference answers.
-- Qdrant sends anonymous usage statistics by default, and this Compose file does not turn that off. To do so, add `QDRANT__TELEMETRY_DISABLED: "true"` under `environment` of the `qdrant` service.
+- Compose turns off the usage statistics that Qdrant sends by default. RAGAS, DeepEval and Streamlit statistics are off too.
 - The first use of a local model downloads it from Hugging Face.
 
 ## Troubleshooting
@@ -188,7 +188,7 @@ docker compose logs --tail 100 api
 | `password authentication failed` after you changed `POSTGRES_PASSWORD` | The volume keeps the old password. See the command below the table. |
 | `migrate` did not exit with 0 | The schema update failed, so the API does not start. Read `docker compose logs migrate`. |
 | Overview shows PostgreSQL or Qdrant as not reachable | Check that the container runs, then read its logs. |
-| The dashboard says the `X-API-Key` header is missing or wrong | `api` and `ui` have different keys. Set `API_KEY` in `.env`, remove it from your shell and run `docker compose up -d`. |
+| The dashboard says the `X-API-Key` header is missing or wrong | The containers started before the key changed. Run `docker compose up -d`. |
 | An experiment failed with `Interrupted by a restart` | The API stopped during the run. Start the experiment again. |
 | The API restarts during an experiment | It may have reached its memory limit. Lower `MODEL_THREADS`, or raise `mem_limit` of `api`. |
 | The first experiment fails with `Internal error` | The model download may have failed. The container needs access to `huggingface.co`. Read the API log. |
