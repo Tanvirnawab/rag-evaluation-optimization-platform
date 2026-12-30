@@ -106,6 +106,15 @@ sh scripts/lock.sh
 
 It resolves for Linux and Python 3.11. It deletes both files first, so it also picks up new versions of unchanged dependencies. If it fails, get them back with `git checkout -- requirements.lock requirements-judges.lock`.
 
+Check both files for known vulnerabilities with [pip-audit](https://pypi.org/project/pip-audit/):
+
+```sh
+pip-audit --no-deps --disable-pip -r requirements.lock
+pip-audit --no-deps --disable-pip -r requirements-judges.lock
+```
+
+On 2026-12-30 it reported one: CVE-2026-137940 in Pillow, which had no fixed version yet. `ImageMath` crashes on one kind of division. Streamlit and fastembed bring Pillow in, and this project never calls `ImageMath`.
+
 ## Add a migration
 
 1. Change the tables in `src/rageval/db/models.py`.
