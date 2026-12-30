@@ -75,6 +75,16 @@ LLM_OUTPUT_USD_PER_1M=0
 INSTALL_JUDGES=1
 ```
 
+For Google Gemini, these values worked on 2026-12-30:
+
+```sh
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_REQUESTS_PER_MINUTE=12
+JUDGE_MODEL=gemini-3.1-flash-lite
+JUDGE_EMBEDDING_MODEL=gemini-embedding-001
+```
+
 Rebuild and restart:
 
 ```sh
@@ -86,6 +96,7 @@ Then create a pipeline with the generator **OpenAI-compatible LLM**. **Overview*
 Before you start, know that:
 
 - **Data leaves your machine.** The provider receives the questions, the retrieved text, the answers and the reference answers.
+- **Free tiers are slow.** Keep `LLM_REQUESTS_PER_MINUTE` below your provider's limit, or experiments stop with HTTP 429. It does not slow down the judge, which needs several calls per question.
 - **Judge calls cost money.** With a key and `INSTALL_JUDGES=1`, the LLM judges every experiment, also those with the mock generator. The reported cost covers answer generation only.
 - **The dashboard shows costs as `n/a` until you set prices.** The API reports 0. One price pair applies to every model, so it must match `LLM_MODEL`.
 - **Two RAGAS metrics need embeddings** from the same endpoint. Set `JUDGE_EMBEDDING_MODEL` if yours has another model name.
@@ -128,7 +139,16 @@ Both tables come from real runs on a laptop CPU. The scripts in `scripts/` repro
 
 Reranking helps on the sample and hurts on SciFact. That is why you should measure on your own data. Other programs ran on the laptop at the same time, so read the latencies as rough values.
 
-The full reports are in [docs/benchmarks](docs/benchmarks). Answer scores in them are heuristic and come from the mock generator. No live LLM has been measured.
+**A real LLM against the mock.** The same questions and the pipeline "Hybrid + rerank, 400", answered by `gemini-3.5-flash-lite` on 2026-12-30. One run, no failed questions.
+
+| Generator | Answer correctness | Citation accuracy | Faithfulness | Hallucination |
+|---|---|---|---|---|
+| Mock | 0.295 | 0.617 | 1.000 | 0.000 |
+| Gemini | **0.566** | **0.950** | 0.912 | 0.075 |
+
+Citation accuracy is exact. The other three are heuristic. They compare words, so they also mark down an LLM that rightly says the passages do not hold the answer. The mock only quotes, so it cannot score badly on the last two.
+
+The full reports are in [docs/benchmarks](docs/benchmarks).
 
 ## Limits
 
@@ -137,7 +157,7 @@ The full reports are in [docs/benchmarks](docs/benchmarks). Answer scores in the
 - Both embedding models are made for English. They read about 256 or 512 tokens of a chunk; keyword search and the reranker see the rest.
 - PDF import reads embedded text only. It has no OCR.
 - An LLM judge can be wrong. Its scores depend on the judge model, and the platform does not record which one you used.
-- The tests check the LLM features against a stub server, not against a live provider.
+- The automated tests check the LLM features against a stub server. With a live provider, only Gemini has been tried: answers and the diagnostic agent in the app, RAGAS and DeepEval on two answers.
 
 ## Documentation
 
