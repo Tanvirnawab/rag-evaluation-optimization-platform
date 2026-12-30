@@ -1,0 +1,11 @@
+# Allow list, so secrets, caches and virtual environments never reach the build context.
+*
+!alembic.ini
+!data
+!migrations
+!requirements.lock
+!requirements-judges.lock
+!src
+!ui
+**/__pycache__
+**/.env*
