@@ -27,6 +27,7 @@ from rageval.contracts import (
     DatasetOut,
     DiagnosticReport,
     DocumentOut,
+    DocumentText,
     ErrorOut,
     Evidence,
     ExperimentCreate,
@@ -65,6 +66,8 @@ LEAVE = (
     "Permanent employees receive 27 days of paid annual leave per calendar year. "
     "Up to 6 unused days carry over into the next year, but carried days expire on 31 March."
 )
+CLAIM = "A warranty claim starts with form W-12, signed by the client."
+LEAVE_DOCUMENT = f"{LEAVE:<900}{CLAIM}\n{HOSTILE}"
 DENSE = PipelineConfig()
 HYBRID = PipelineConfig(
     chunking=ChunkingConfig(chunk_size=400, chunk_overlap=50),
@@ -83,7 +86,7 @@ def _questions() -> list[Question]:
     texts = [
         ("How many days of annual leave do employees get?", "27 days per calendar year.", (0, 76)),
         ("When do carried days expire?", "On 31 March.", (77, len(LEAVE))),
-        ("Which form starts a warranty claim?", "Form W-12.", (900, 960)),
+        ("Which form starts a warranty claim?", "Form W-12.", (900, 900 + len(CLAIM))),
         (HOSTILE, None, None),
         ("Who signs a travel request over 2,000 euros?", "The department head.", (0, 40)),
     ]
@@ -364,6 +367,10 @@ class FakeApi:
                 return ok(DatasetOut, self.dataset.model_copy(update={"name": sent.name}), 201)
             case "GET", ["datasets", _, "documents"]:
                 return ok(list[DocumentOut], self.documents)
+            case "GET", ["datasets", _, "documents", document_id]:
+                found = next((d for d in self.documents if str(d.id) == document_id), None)
+                if found:
+                    return ok(DocumentText, DocumentText(**found.model_dump(), text=LEAVE_DOCUMENT))
             case "POST", ["datasets", _, "documents"]:
                 return ok(list[DocumentOut], self.documents[:1], 201)
             case "GET", ["datasets", _, "questions"]:
@@ -616,6 +623,19 @@ def test_deleting_a_dataset_says_what_else_goes_and_needs_a_second_click(api):
     assert ("DELETE", f"/datasets/{uid('dataset')}", b"") in api.calls
 
 
+def test_document_text_is_loaded_when_opened_and_stays_literal(api):
+    path = f"/datasets/{uid('dataset')}/documents/{uid('leave-policy')}"
+    at = open_page("datasets")
+    assert not api.sent("GET", path)
+    picker = by_label(at.selectbox, "Open a document")
+    assert picker.value is None
+    picker.select(api.documents[0]).run()
+    assert not at.exception
+    assert len(api.sent("GET", path)) == 1
+    assert LEAVE_DOCUMENT in [t.value for t in at.text]
+    assert any("raises the dataset version" in w.value for w in at.warning)
+
+
 # --- Pipelines ---
 
 
@@ -749,10 +769,40 @@ def test_question_details_show_gold_chunks_and_reasons(api):
     picker.select(QUESTIONS[1].id).run()
     assert "The answer cites 7, which was not retrieved." in text_of(at)
     by_label(at.selectbox, "Open a question").select(QUESTIONS[2].id).run()
-    assert "characters 900 to 960: **not in the retrieved chunks**" in text_of(at)
+    end = 900 + len(CLAIM)
+    assert f"characters 900 to {end}: **not in the retrieved chunks**" in text_of(at)
+    assert CLAIM in [t.value for t in at.text]
     by_label(at.selectbox, "Open a question").select(QUESTIONS[3].id).run()
     assert "None given, so retrieval cannot be scored" in text_of(at)
     assert "no gold evidence" in tables(at)
+
+
+def test_gold_text_is_loaded_only_for_the_open_question(api):
+    path = f"/datasets/{uid('dataset')}/documents/{uid('leave-policy')}"
+    at = open_page("experiments", experiment=uid("Dense run"))
+    assert len(api.sent("GET", path)) == 1
+    by_label(at.selectbox, "Open a question").select(QUESTIONS[3].id).run()
+    assert len(api.sent("GET", path)) == 1
+
+
+@pytest.mark.parametrize("listed", [False, True])
+def test_gold_evidence_says_when_its_document_was_deleted(api, listed):
+    if listed:  # deleted between the list request and the text request
+        error = ErrorOut(code="not_found", message="Not found.")
+        api.fail["GET", f"/datasets/{uid('dataset')}/documents/{uid('leave-policy')}"] = (404, error)
+    else:
+        api.documents = []
+    at = open_page("experiments", experiment=uid("Dense run"))
+    assert not at.error
+    assert "This document has since been deleted" in text_of(at)
+
+
+def test_gold_evidence_without_a_quote_shows_the_whole_document(api, monkeypatch):
+    whole = QUESTIONS[0].model_copy(update={"gold": [GoldSpan(document_id=str(uid("leave-policy")))]})
+    monkeypatch.setitem(globals(), "QUESTIONS", [whole, *QUESTIONS[1:]])
+    at = open_page("experiments", experiment=uid("Dense run"))
+    assert "leave-policy, whole document: **retrieved at rank 1**" in text_of(at)
+    assert LEAVE_DOCUMENT in [t.value for t in at.text]
 
 
 def test_failed_question_shows_its_error(api):
