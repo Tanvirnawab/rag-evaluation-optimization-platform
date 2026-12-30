@@ -4,7 +4,6 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from qdrant_client import QdrantClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from rageval.api.errors import add_error_handlers
@@ -12,9 +11,9 @@ from rageval.api.guard import Guard
 from rageval.api.routes import Context, health_router, router
 from rageval.config import Settings, get_settings
 from rageval.db.session import session_factory
-from rageval.rag.index import VectorIndex
 from rageval.services.experiments import fail_interrupted
 from rageval.services.health import HealthChecker
+from rageval.services.vectors import VectorIndex, connect_index
 from rageval.services.worker import ExperimentRunner
 
 
@@ -38,11 +37,4 @@ def create_app(settings: Settings, sessions: sessionmaker[Session], index: Vecto
     return app
 
 
-def _default_app() -> FastAPI:
-    settings = get_settings()
-    # Indexing waits for each batch to be stored, which can take longer than the default 5 seconds.
-    client = QdrantClient(url=settings.qdrant_url, timeout=30)
-    return create_app(settings, session_factory(), VectorIndex(client, settings))
-
-
-app = _default_app()
+app = create_app(get_settings(), session_factory(), connect_index(get_settings()))

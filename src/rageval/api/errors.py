@@ -4,8 +4,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from rageval.contracts import ErrorDetail, ErrorOut
-from rageval.rag.llm import LLMError
-from rageval.services.errors import DEPENDENCY_ERRORS, DEPENDENCY_MESSAGE, ServiceError
+from rageval.services.errors import DEPENDENCY_ERRORS, DEPENDENCY_MESSAGE, LLMError, ServiceError
 
 _INVALID = "The request is not valid."
 _STATUS = {

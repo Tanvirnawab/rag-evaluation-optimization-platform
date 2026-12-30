@@ -16,6 +16,7 @@ from rageval.contracts import (
     DatasetOut,
     Document,
     DocumentOut,
+    DocumentText,
     ErrorDetail,
     GoldEvidenceIn,
     GoldSpan,
@@ -160,6 +161,14 @@ def list_documents(sessions: sessionmaker[Session], dataset_id: UUID) -> list[Do
         ]
 
 
+def get_document(sessions: sessionmaker[Session], dataset_id: UUID, document_id: UUID) -> DocumentText:
+    with sessions() as session:
+        row = _found_document(session, dataset_id, document_id)
+        return DocumentText(
+            id=row.id, title=row.title, char_count=len(row.text), created_at=row.created_at, text=row.text
+        )
+
+
 def upload_documents(
     sessions: sessionmaker[Session], dataset_id: UUID, files: Sequence[tuple[str, bytes]]
 ) -> list[DocumentOut]:
@@ -184,9 +193,7 @@ def upload_documents(
 def delete_document(sessions: sessionmaker[Session], dataset_id: UUID, document_id: UUID) -> None:
     with sessions.begin() as session:
         dataset = _lock_idle(session, dataset_id)
-        document = session.get(models.Document, document_id)
-        if document is None or document.dataset_id != dataset_id:
-            raise NotFound("The document does not exist.")
+        document = _found_document(session, dataset_id, document_id)
         citing = select(models.Question.id).where(
             models.Question.dataset_id == dataset_id,
             models.Question.gold.contains([{"document_id": str(document_id)}]),
@@ -195,6 +202,13 @@ def delete_document(sessions: sessionmaker[Session], dataset_id: UUID, document_
             raise Conflict("Questions cite this document. Delete those questions first.")
         session.delete(document)
         dataset.version += 1
+
+
+def _found_document(session: Session, dataset_id: UUID, document_id: UUID) -> models.Document:
+    document = session.get(models.Document, document_id)
+    if document is None or document.dataset_id != dataset_id:
+        raise NotFound("The document does not exist.")
+    return document
 
 
 def load_documents(session: Session, dataset_id: UUID) -> list[Document]:

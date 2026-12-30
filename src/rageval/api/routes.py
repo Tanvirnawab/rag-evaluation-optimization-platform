@@ -16,6 +16,7 @@ from rageval.contracts import (
     DatasetOut,
     DiagnosticReport,
     DocumentOut,
+    DocumentText,
     ErrorDetail,
     ErrorOut,
     ExperimentCreate,
@@ -29,10 +30,10 @@ from rageval.contracts import (
     QuestionsImport,
     ResultOut,
 )
-from rageval.rag.index import VectorIndex
 from rageval.services import datasets, diagnostics, experiments, pipelines, playground, reports
 from rageval.services.errors import InvalidInput
 from rageval.services.health import HealthChecker
+from rageval.services.vectors import VectorIndex
 from rageval.services.worker import ExperimentRunner
 
 
@@ -128,6 +129,11 @@ def upload_documents(
 ) -> list[DocumentOut]:
     contents = [(file.filename or "", file.file.read()) for file in files]
     return datasets.upload_documents(ctx.sessions, dataset_id, contents)
+
+
+@router.get("/datasets/{dataset_id}/documents/{document_id}")
+def get_document(ctx: Ctx, dataset_id: UUID, document_id: UUID) -> DocumentText:
+    return datasets.get_document(ctx.sessions, dataset_id, document_id)
 
 
 @router.delete("/datasets/{dataset_id}/documents/{document_id}", status_code=204)
