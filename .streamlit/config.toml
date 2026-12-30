@@ -1,0 +1,25 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+# Unexpected errors go to the server log, not to the reader's screen.
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[server]
+# Same as the API default for MAX_UPLOAD_MB. Raise both together.
+maxUploadSize = 10
+
+# BAR_COLOR in ui/common.py was checked for contrast against both backgrounds.
+[theme.light]
+primaryColor = "#1b64be"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f6f8"
+textColor = "#191919"
+
+[theme.dark]
+# Streamlit puts white text on this colour and also uses it as text, so it must suit both.
+primaryColor = "#257de0"
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#262626"
+textColor = "#efefef"
