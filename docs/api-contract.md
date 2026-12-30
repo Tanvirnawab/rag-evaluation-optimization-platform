@@ -74,8 +74,10 @@ The body is `HealthOut` in both cases, not `ErrorOut`. `components` has the keys
 |---|---|---|---|
 | `GET /datasets/{dataset_id}/documents` | | 200 `list[DocumentOut]`, by title | 404 |
 | `POST /datasets/{dataset_id}/documents` | `multipart/form-data` | 201 `list[DocumentOut]`, in upload order | 404; 409 title used, or active experiment; 415; 422 `unreadable_document` |
+| `GET /datasets/{dataset_id}/documents/{document_id}` | | 200 `DocumentText` | 404 |
 | `DELETE /datasets/{dataset_id}/documents/{document_id}` | | 204 | 404; 409 a question cites it, or active experiment |
 
+- `DocumentText.text` is the parsed text. The offsets in `Question.gold` and in chunks point into it.
 - The form field is `files`, repeated once per file, 1 to 20 files.
 - The title is the file name without folder and suffix, trimmed: `leave-policy.md` becomes `leave-policy`. It must have 1 to 200 characters. Titles are unique in a dataset, so `a.md` and `a.pdf` conflict, also within one request.
 - The upload is all or nothing: if one file fails, none is stored. The message names the file.

@@ -272,6 +272,10 @@ class DocumentOut(Frozen):
     created_at: datetime
 
 
+class DocumentText(DocumentOut):
+    text: str
+
+
 class GoldEvidenceIn(Frozen):
     """`document` is a title in the dataset. `quote` must occur in it exactly once."""
 
