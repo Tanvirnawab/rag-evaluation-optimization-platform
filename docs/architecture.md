@@ -235,6 +235,8 @@ Since p_j >= j, the result is always within 0..1. When each chunk hits at most o
 
 **Worked example.** k = 5, gold A, B, C. Rank 1 hits A, rank 2 hits A again, rank 4 hits B. Recall 2/3, precision 2/5, MRR 1, NDCG = (1 + 0.4307) / (1 + 0.6309 + 0.5) = 0.6714. If instead rank 1 alone hits A, B and C, NDCG is 1.
 
+Known limit: the snapshot does not record `JUDGE_MODEL`. Do not compare LLM-judged scores across a change of judge.
+
 Known limit: a chunk shorter than half a gold span can never hit it. Keep quotes shorter than the smallest chunk size you compare.
 
 ### Generation
@@ -269,7 +271,8 @@ A row is not comparable, has an empty `best`, and says why in `reason` when, for
 3. the score provider differs;
 4. `n` differs (for latency and cost: the number of successful questions), because an average that skips failed questions looks better than it is;
 5. for latency and cost only: `generation.provider` differs, because the mock is free and instant;
-6. for cost only: an `openai` run used tokens but cost 0, which means prices are not configured.
+6. for cost only: an `openai` run used tokens but cost 0, which means prices are not configured;
+7. for cost only: `generation.model` differs, because settings hold the prices of one model only.
 
 Otherwise `best` holds every experiment within 1e-9 of the best value. If `top_k` differs, retrieval rows stay comparable, and `reason` carries the note `k differs`.
 

@@ -13,12 +13,12 @@ A row is `done` only after its check has run and passed on merged code.
 | 3 | Embeddings and Qdrant index | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
 | 3 | Dense, hybrid and reranked retrieval | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
 | 3 | Generation: mock and OpenAI-compatible | RAG Pipeline | done | `tests/unit/test_rag_pipeline.py`, `tests/unit/test_rag_llm.py` (no live provider) |
-| 4 | Recall@K, Precision@K, MRR, NDCG | Evaluation | todo | |
-| 5 | RAGAS: faithfulness, relevancy, correctness | Evaluation | todo | |
-| 5 | DeepEval: hallucination | Evaluation | todo | |
-| 5 | Heuristic scores for mock mode | Evaluation | todo | |
-| 5 | Citation accuracy | Evaluation | todo | |
-| 5 | Latency and cost | Evaluation | todo | |
+| 4 | Recall@K, Precision@K, MRR, NDCG | Evaluation | done | `tests/unit/test_eval_retrieval.py` |
+| 5 | RAGAS: faithfulness, relevancy, correctness | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server, no live provider) |
+| 5 | DeepEval: hallucination | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server, no live provider) |
+| 5 | Heuristic scores for mock mode | Evaluation | done | `tests/unit/test_eval_generation.py` |
+| 5 | Citation accuracy | Evaluation | done | `tests/unit/test_eval_generation.py` |
+| 5 | Latency and cost | Evaluation | done | `tests/unit/test_eval_aggregate.py` |
 | 6 | Experiment runs, progress, restart recovery | Backend | todo | |
 | 7 | Comparison with comparability guards | Backend | todo | |
 | 7 | Report export: Markdown, JSON, CSV | Backend | todo | |

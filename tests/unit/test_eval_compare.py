@@ -175,3 +175,12 @@ def test_different_k_is_a_note_on_retrieval_rows_only():
     assert {name for name, row in result.items() if row.reason == "k differs"} == set(RETRIEVAL_METRICS)
     assert all(row.comparable for row in result.values())
     assert result["recall_at_k"].best == [b.id]
+
+
+def test_guard_7_models_with_other_prices():
+    def config(model: str) -> PipelineConfig:
+        return PipelineConfig(generation=GenerationConfig(provider="openai", model=model))
+
+    a, b = experiment(config=config("small")), experiment(config=config("large"))
+    assert blocked(a, b) == {"cost_usd"}
+    assert blocked(a, experiment(config=config("small"))) == set()

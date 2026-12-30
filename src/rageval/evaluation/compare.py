@@ -99,6 +99,9 @@ def _blocker(
     # 6
     if metric == "cost_usd" and any(_unpriced(e) for e in experiments):
         return "prices are not configured: an LLM run used tokens but cost 0"
+    # 7
+    if metric == "cost_usd" and _differ(e.config.generation.model for e in experiments):
+        return "models differ, but prices are configured for one model only"
     return None
 
 
