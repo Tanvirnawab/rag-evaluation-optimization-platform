@@ -7,12 +7,12 @@ A row is `done` only after its check has run and passed on merged code.
 | 1 | Architecture, contracts, coding standards | Architecture | done | `tests/unit/test_contracts.py`, `tests/unit/test_sample_data.py` |
 | 1 | PostgreSQL schema and migrations | Infrastructure | done | `tests/integration/test_db_*.py` |
 | 1 | Docker Compose, health checks, persistence | Infrastructure | todo | |
-| 2 | Document ingestion (TXT, MD, PDF) | RAG Pipeline | todo | |
+| 2 | Document ingestion (TXT, MD, PDF) | RAG Pipeline | done | `tests/unit/test_rag_ingest.py` |
 | 2 | Dataset, document and question API | Backend | todo | |
-| 3 | Chunking: fixed, recursive, sentence | RAG Pipeline | todo | |
-| 3 | Embeddings and Qdrant index | RAG Pipeline | todo | |
-| 3 | Dense, hybrid and reranked retrieval | RAG Pipeline | todo | |
-| 3 | Generation: mock and OpenAI-compatible | RAG Pipeline | todo | |
+| 3 | Chunking: fixed, recursive, sentence | RAG Pipeline | done | `tests/unit/test_rag_chunking.py` |
+| 3 | Embeddings and Qdrant index | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
+| 3 | Dense, hybrid and reranked retrieval | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
+| 3 | Generation: mock and OpenAI-compatible | RAG Pipeline | done | `tests/unit/test_rag_pipeline.py`, `tests/unit/test_rag_llm.py` (no live provider) |
 | 4 | Recall@K, Precision@K, MRR, NDCG | Evaluation | todo | |
 | 5 | RAGAS: faithfulness, relevancy, correctness | Evaluation | todo | |
 | 5 | DeepEval: hallucination | Evaluation | todo | |
