@@ -35,7 +35,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+# These plugins come with the judges extra. No test here uses them, and some of them phone home.
+addopts = "-q --strict-markers -p no:deepeval -p no:langsmith_plugin -p no:asyncio"
 markers = [
   "integration: needs PostgreSQL and Qdrant",
   "models: downloads or runs local ONNX models",
