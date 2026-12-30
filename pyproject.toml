@@ -22,7 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 ui = ["streamlit>=1.40", "plotly>=5.24"]
 # ragas 0.4.4 imports a module that langchain-community 0.4.2 removed.
-judges = ["ragas>=0.4.4", "deepeval>=4.3", "langchain-community<0.4.2"]
+judges = ["ragas>=0.4.4", "deepeval>=4.3.7,<5", "langchain-community<0.4.2"]
 dev = ["pytest>=8.3", "ruff>=0.8", "pip-audit>=2.7"]
 
 [build-system]
@@ -35,7 +35,8 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+# These plugins come with the judges extra. No test here uses them, and some of them phone home.
+addopts = "-q --strict-markers -p no:deepeval -p no:langsmith_plugin -p no:asyncio"
 markers = [
   "integration: needs PostgreSQL and Qdrant",
   "models: downloads or runs local ONNX models",
