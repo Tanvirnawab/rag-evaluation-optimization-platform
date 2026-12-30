@@ -2,6 +2,7 @@ import httpx
 import pytest
 
 from rageval.config import Settings
+from rageval.rag import llm as llm_module
 from rageval.rag.llm import LLMClient, LLMError
 
 KEY = "sk-very-secret"
@@ -52,6 +53,29 @@ def test_success():
     assert seen[0].url == "http://llm.test/v1/chat/completions"
     assert seen[0].headers["authorization"] == f"Bearer {KEY}"
     assert b"gpt-4o-mini" in seen[0].content and b"json_object" in seen[0].content
+
+
+def test_turns_are_spread_over_the_minute(monkeypatch):
+    now, slept = [100.0], []
+    monkeypatch.setattr(llm_module, "monotonic", lambda: now[0])
+    monkeypatch.setattr(llm_module, "sleep", slept.append)
+    monkeypatch.setattr(llm_module, "_next_turn", 0.0)
+    paced = Settings(_env_file=None, llm_api_key=KEY, llm_requests_per_minute=12)
+    for _ in range(3):
+        LLMClient(paced).wait_turn()  # a new client for each experiment must not start a new count
+    now[0] += 60
+    LLMClient(paced).wait_turn()
+    assert slept == [0, 5, 10, 0]
+
+
+def test_without_a_limit_nothing_waits(monkeypatch):
+    slept = []
+    monkeypatch.setattr(llm_module, "sleep", slept.append)
+    monkeypatch.setattr(llm_module, "_next_turn", 0.0)
+    llm, _ = client()
+    llm.wait_turn()
+    llm.wait_turn()
+    assert slept == [0, 0]
 
 
 def test_missing_usage_counts_as_zero_tokens():

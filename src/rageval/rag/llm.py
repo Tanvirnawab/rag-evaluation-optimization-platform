@@ -1,4 +1,6 @@
+import threading
 from http import HTTPStatus
+from time import monotonic, sleep
 from typing import Any
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI, OpenAIError
@@ -7,6 +9,10 @@ from pydantic import BaseModel
 from rageval.config import Settings
 
 MAX_RETRIES = 2
+
+# Shared by all clients of this process, because the provider counts them together.
+_turn_lock = threading.Lock()
+_next_turn = 0.0
 
 
 class LLMError(RuntimeError):
@@ -26,12 +32,21 @@ class LLMClient:
             raise LLMError("LLM_API_KEY is not set")
         self._model = settings.llm_model
         self._timeout_s = settings.llm_timeout_s
+        self._interval_s = 60 / rpm if (rpm := settings.llm_requests_per_minute) else 0.0
         self._client = OpenAI(
             api_key=settings.llm_api_key.get_secret_value(),
             base_url=settings.llm_base_url,
             timeout=settings.llm_timeout_s,
             max_retries=MAX_RETRIES,
         )
+
+    def wait_turn(self) -> None:
+        """Keep to LLM_REQUESTS_PER_MINUTE. Not part of `chat`, so that callers can time the answer alone."""
+        global _next_turn
+        with _turn_lock:
+            turn = max(monotonic(), _next_turn)
+            _next_turn = turn + self._interval_s
+        sleep(max(0.0, turn - monotonic()))
 
     def chat(
         self,

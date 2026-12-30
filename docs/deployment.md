@@ -53,6 +53,7 @@ Set them in the file, not in your shell. The `api` container reads `.env` direct
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint |
 | `LLM_MODEL` | `gpt-4o-mini` | Model for pipelines that name none, and for the diagnostic agent |
 | `LLM_TIMEOUT_S` | `60` | Seconds per attempt. Generation and the agent try up to 3 times. The dashboard waits 200 seconds for the agent, so a higher value can end in a timeout there. |
+| `LLM_REQUESTS_PER_MINUTE` | `0` | Spreads the answers of experiments and the playground evenly, for providers with a rate limit. The wait is not part of the measured latency. `0` means no limit. Judge calls and the diagnostic agent are not slowed down. |
 | `JUDGE_MODEL` | empty | Model that judges answers. Empty means `LLM_MODEL`. |
 | `JUDGE_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model for two RAGAS metrics, at the same endpoint |
 | `LLM_INPUT_USD_PER_1M` | `0` | USD per million prompt tokens |

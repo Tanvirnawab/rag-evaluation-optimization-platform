@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4o-mini"
     llm_timeout_s: float = Field(60, gt=0)
+    llm_requests_per_minute: float = Field(0, ge=0)  # 0 means no limit
     judge_model: str | None = None
     judge_embedding_model: str = "text-embedding-3-small"
     llm_input_usd_per_1m: float = Field(0, ge=0)

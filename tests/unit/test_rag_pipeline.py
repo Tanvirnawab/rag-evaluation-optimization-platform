@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from rageval.config import Settings
@@ -111,13 +113,19 @@ def test_run_live(no_models, monkeypatch):
         def __init__(self, settings):
             pass
 
+        def wait_turn(self):
+            time.sleep(0.05)
+
         def chat(self, messages, **options):
             requests.append(options)
             return LLMResponse(text="27 days [1][5]", model="m-1", prompt_tokens=11, completion_tokens=4)
 
     monkeypatch.setattr(pipeline, "LLMClient", FakeLLM)
     config = PipelineConfig(generation={"provider": "openai", "model": "m", "max_tokens": 64})
-    answer = RagPipeline(config, FakeIndex(), SETTINGS).run("c", "How many?").answer
+    output = RagPipeline(config, FakeIndex(), SETTINGS).run("c", "How many?")
+    answer = output.answer
+    # Waiting for the provider's rate limit says nothing about the pipeline's speed.
+    assert output.timings.generate_ms < 50
     assert requests == [{"model": "m", "temperature": 0.0, "max_tokens": 64}]
     assert (answer.citations, answer.model, answer.provider) == ([1, 5], "m-1", "openai")
     assert (answer.prompt_tokens, answer.completion_tokens) == (11, 4)
