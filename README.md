@@ -121,10 +121,10 @@ Both tables come from real runs on a laptop CPU. The scripts in `scripts/` repro
 
 | Pipeline | Recall@5 | MRR | NDCG@5 | Median latency |
 |---|---|---|---|---|
-| Dense, chunks of 800 characters | 0.963 | 0.901 | 0.910 | 16 ms |
+| Dense, chunks of 800 characters | 0.963 | 0.901 | 0.910 | 19 ms |
 | Dense, 400 | 0.988 | 0.897 | 0.910 | 15 ms |
-| Hybrid, 400 | **1.000** | 0.902 | 0.924 | 16 ms |
-| Hybrid + rerank, 400 | 0.963 | **0.975** | **0.965** | 488 ms |
+| Hybrid, 400 | **1.000** | 0.902 | 0.924 | 17 ms |
+| Hybrid + rerank, 400 | 0.963 | **0.975** | **0.965** | 423 ms |
 
 Reranking helps on the sample and hurts on SciFact. That is why you should measure on your own data. Other programs ran on the laptop at the same time, so read the latencies as rough values.
 
