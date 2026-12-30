@@ -45,15 +45,15 @@ class RagPipeline:
 
     def run(self, collection: str, question: str) -> PipelineOutput:
         retrieved, timings = self._index.search(collection, question, self._config)
-        started = perf_counter()
+        rerank_ms = 0.0
         if self._config.retrieval.rerank:
+            started = perf_counter()
             retrieved = rerank(question, retrieved, self._config.retrieval, self._settings)
-        reranked = perf_counter()
+            rerank_ms = (perf_counter() - started) * 1000
+        started = perf_counter()
         answer = self._live_answer(question, retrieved) if self._llm else mock_answer(question, retrieved)
-        generated = perf_counter()
-        timings = timings.model_copy(
-            update={"rerank_ms": (reranked - started) * 1000, "generate_ms": (generated - reranked) * 1000}
-        )
+        generate_ms = (perf_counter() - started) * 1000
+        timings = timings.model_copy(update={"rerank_ms": rerank_ms, "generate_ms": generate_ms})
         return PipelineOutput(retrieved=retrieved, answer=answer, timings=timings)
 
     def _live_answer(self, question: str, retrieved: Sequence[RetrievedChunk]) -> Answer:

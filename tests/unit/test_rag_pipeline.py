@@ -97,6 +97,13 @@ def test_run_with_mock(no_models):
     assert output.timings.generate_ms > 0
 
 
+def test_reranking_that_is_off_takes_exactly_no_time(no_models):
+    # The dashboard shows "not used" for 0. A few stray microseconds would read as a measurement.
+    output = RagPipeline(PipelineConfig(), FakeIndex(), SETTINGS).run("c", "How many days of annual leave?")
+    assert output.timings.rerank_ms == 0
+    assert output.timings.generate_ms > 0
+
+
 def test_run_live(no_models, monkeypatch):
     requests = []
 
