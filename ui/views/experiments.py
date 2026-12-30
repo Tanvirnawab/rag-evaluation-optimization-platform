@@ -12,6 +12,7 @@ from rageval.contracts import (
     ResultOut,
 )
 from ui import client
+from ui.client import ApiError
 from ui.common import (
     ACTIVE,
     METRICS,
@@ -28,6 +29,7 @@ from ui.common import (
     metric_label,
     page,
     prices_missing,
+    show_error,
     show_output,
     stage_chart,
     summary_value,
@@ -130,7 +132,20 @@ def show_summary(experiment: ExperimentOut, results: list[ResultOut]) -> None:
         stage_chart(summary.latency.stage_mean_ms, key="summary-stages")
 
 
-def show_gold(row: ResultOut, titles: dict[str, str]) -> None:
+def gold_text(dataset_id: UUID, document_id: str, titles: dict[str, str]) -> str | None:
+    """The document's text, or None after saying why it cannot be shown."""
+    try:
+        if document_id in titles:
+            return client.get_document(dataset_id, document_id).text
+    except ApiError as exc:
+        if exc.error.code != "not_found":
+            show_error(exc.error)
+            return None
+    st.caption("This document has since been deleted, so its text cannot be shown.")
+    return None
+
+
+def show_gold(row: ResultOut, dataset_id: UUID, titles: dict[str, str]) -> None:
     st.markdown("**Gold evidence**")
     if not row.question.gold:
         st.caption("None given, so retrieval cannot be scored for this question.")
@@ -141,21 +156,21 @@ def show_gold(row: ResultOut, titles: dict[str, str]) -> None:
         if gold.start is None or gold.end is None:
             found = f"retrieved at rank {same[0].rank}" if same else "not retrieved"
             st.markdown(f"{number}. {title}, whole document: **{found}**")
+            if text := gold_text(dataset_id, gold.document_id, titles):
+                with st.expander("Document text"):
+                    st.text(text)
             continue
-        place = f"{number}. {title}, characters {gold.start:,} to {gold.end:,}"
-        # The API has no document text, so only the part inside a retrieved chunk can be shown.
-        best = max(
-            same,
-            key=lambda item: min(item.chunk.end, gold.end) - max(item.chunk.start, gold.start),
-            default=None,
+        covered, rank = max(
+            ((min(i.chunk.end, gold.end) - max(i.chunk.start, gold.start), -i.rank) for i in same),
+            default=(0, 0),
         )
-        start, end = (max(best.chunk.start, gold.start), min(best.chunk.end, gold.end)) if best else (0, 0)
-        if end <= start:
-            st.markdown(f"{place}: **not in the retrieved chunks**")
-        else:
-            share = (end - start) / (gold.end - gold.start)
-            st.markdown(f"{place}: **{share:.0%} inside the chunk at rank {best.rank}**")
-            st.text(best.chunk.text[start - best.chunk.start : end - best.chunk.start])
+        share = covered / (gold.end - gold.start)
+        found = (
+            f"{share:.0%} inside the chunk at rank {-rank}" if covered > 0 else "not in the retrieved chunks"
+        )
+        st.markdown(f"{number}. {title}, characters {gold.start:,} to {gold.end:,}: **{found}**")
+        if text := gold_text(dataset_id, gold.document_id, titles):
+            st.text(text[gold.start : gold.end])
 
 
 def show_question(row: ResultOut, experiment: ExperimentOut, titles: dict[str, str]) -> None:
@@ -167,7 +182,7 @@ def show_question(row: ResultOut, experiment: ExperimentOut, titles: dict[str, s
         st.text(result.error)
     st.markdown("**Reference answer**")
     st.text(row.question.reference_answer or "None given, so answer correctness cannot be scored.")
-    show_gold(row, titles)
+    show_gold(row, experiment.dataset_id, titles)
     if result.output:
         show_output(result.output, titles, f"question-{row.question.id}")
         if result.cost_usd or not prices_missing(experiment):

@@ -15,6 +15,7 @@ from rageval.contracts import (
     DatasetOut,
     DiagnosticReport,
     DocumentOut,
+    DocumentText,
     ErrorOut,
     ExperimentCreate,
     ExperimentOut,
@@ -112,6 +113,10 @@ def delete_dataset(dataset_id: UUID) -> None:
 
 def list_documents(dataset_id: UUID) -> list[DocumentOut]:
     return _call(list[DocumentOut], "GET", f"/datasets/{dataset_id}/documents")
+
+
+def get_document(dataset_id: UUID, document_id: UUID | str) -> DocumentText:
+    return _call(DocumentText, "GET", f"/datasets/{dataset_id}/documents/{document_id}")
 
 
 def upload_documents(dataset_id: UUID, files: list[tuple[str, bytes]]) -> list[DocumentOut]:

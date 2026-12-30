@@ -67,16 +67,28 @@ with documents_tab:
             [{"Title": d.title, "Characters": d.char_count, "Added": when(d.created_at)} for d in documents]
         )
         chosen, action = st.columns([3, 1], vertical_alignment="bottom")
-        document = chosen.selectbox("Document to delete", documents, format_func=lambda d: d.title)
-        with action:
-            delete_control(
-                "Delete document",
-                f"This deletes **{esc(document.title)}** and raises the dataset version, so new experiments "
-                "cannot be compared with earlier ones. A document that a question cites cannot be deleted.",
-                lambda: client.delete_document(dataset.id, document.id),
-                f"Deleted {document.title}.",
-                "delete-document",
-            )
+        document = chosen.selectbox(
+            "Open a document",
+            documents,
+            index=None,
+            format_func=lambda d: d.title,
+            placeholder="Choose a document to read or delete",
+        )
+        if document:
+            with action:
+                delete_control(
+                    "Delete document",
+                    f"This deletes **{esc(document.title)}** and raises the dataset version, so new "
+                    "experiments cannot be compared with earlier ones. "
+                    "A document that a question cites cannot be deleted.",
+                    lambda: client.delete_document(dataset.id, document.id),
+                    f"Deleted {document.title}.",
+                    "delete-document",
+                )
+            with guard():
+                text = client.get_document(dataset.id, document.id).text
+                with st.container(border=True, height=400):
+                    st.text(text)
     else:
         st.info("This dataset has no documents yet. Upload some below.", icon=":material/info:")
     # The version goes up with each upload, so a new key empties the form only after success.
