@@ -47,7 +47,7 @@ markers = [
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-extend-exclude = [".worktrees", ".uv-cache"]
+extend-exclude = [".worktrees", ".uv-cache", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S"]
