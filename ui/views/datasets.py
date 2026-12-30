@@ -84,6 +84,7 @@ with documents_tab:
                     lambda: client.delete_document(dataset.id, document.id),
                     f"Deleted {document.title}.",
                     "delete-document",
+                    document.id,
                 )
             with guard():
                 text = client.get_document(dataset.id, document.id).text
@@ -143,6 +144,7 @@ with questions_tab:
                 lambda: client.delete_question(dataset.id, question.id),
                 "Deleted the question.",
                 "delete-question",
+                question.id,
             )
     else:
         st.info("This dataset has no questions yet. Import some below.", icon=":material/info:")
@@ -177,4 +179,5 @@ with delete_tab:
         lambda: client.delete_dataset(dataset.id),
         f"Deleted {dataset.name}.",
         "delete-dataset",
+        dataset.id,
     )

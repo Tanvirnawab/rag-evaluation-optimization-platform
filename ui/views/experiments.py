@@ -310,4 +310,5 @@ else:
         lambda: client.delete_experiment(experiment.id),
         f"Deleted {experiment.name}.",
         "delete-experiment",
+        experiment.id,
     )

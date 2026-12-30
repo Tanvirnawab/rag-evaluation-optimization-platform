@@ -162,7 +162,7 @@ def test_create_edit_and_delete_a_pipeline(api):
     choose_pipeline(at, renamed)
     # A lost selection falls back to the first pipeline, which can belong to someone else.
     assert at.selectbox(key="pipeline").value.name == renamed
-    healthy(at.button(key="delete-pipeline").click().run())
+    healthy(at.button(key=f"delete-pipeline-{created['id']}").click().run())
     assert not {name, renamed} & set(stored())
     assert "Deleted" in at.success[0].value
 

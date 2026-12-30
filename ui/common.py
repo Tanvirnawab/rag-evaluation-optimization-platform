@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Any, TypeVar, get_args
+from uuid import UUID
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -141,9 +142,16 @@ def load(fetch: Callable[..., T], *args: Any) -> T:
         st.stop()
 
 
-def delete_control(label: str, consequence: str, delete: Callable[[], None], done: str, key: str) -> None:
-    """`consequence` is Markdown, so escape names in it."""
-    with st.popover(label, icon=":material/delete:"):
+def delete_control(
+    label: str, consequence: str, delete: Callable[[], None], done: str, key: str, target: UUID | str
+) -> None:
+    """`consequence` is Markdown, so escape names in it.
+
+    `target` is the ID of what gets deleted. It is part of the button's identity: if the object is gone and
+    the selection has moved on, a click on the old button must not delete the new selection.
+    """
+    key = f"{key}-{target}"
+    with st.popover(label, icon=":material/delete:", key=f"{key}-popover"):
         st.warning(consequence, icon=":material/warning:")
         if st.button("Delete permanently", type="primary", key=key):
             with guard():

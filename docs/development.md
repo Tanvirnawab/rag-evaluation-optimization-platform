@@ -73,13 +73,14 @@ The dashboard does not read `.env`. If you use an API key or another API port, s
 | `integration` | PostgreSQL and Qdrant |
 | `models` | Local models, about 250 MB on first use |
 | `judges` | The packages from `requirements-judges.lock`. No key: the tests use a stub LLM server. |
-| `e2e` | The running Docker stack. No test uses this marker yet. |
+| `e2e` | The running Docker stack. The tests delete what they create. |
 
 ```sh
 python -m pytest tests/unit                          # needs nothing else
 python -m pytest -m "integration and not models"     # database and API
 python -m pytest -m models                           # retrieval with real models
 python -m pytest -m judges                           # RAGAS and DeepEval
+python -m pytest -m e2e                              # the running stack, after docker compose up -d --build
 python -m pytest                                     # everything
 ```
 

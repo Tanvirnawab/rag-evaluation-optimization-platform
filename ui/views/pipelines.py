@@ -65,6 +65,7 @@ with saved_tab:
             lambda: client.delete_pipeline(pipeline.id),
             f"Deleted {pipeline.name}.",
             "delete-pipeline",
+            pipeline.id,
         )
 
 with playground_tab:

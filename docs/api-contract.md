@@ -23,7 +23,7 @@ Every error, including unknown routes and validation errors, has the type `Error
 }
 ```
 
-`message` can be shown to users. `details` is always present and is empty unless there are field-level problems. `field` is the location joined with dots. Errors never echo the submitted value or a stack trace.
+`message` can be shown to users. `details` is always present and is empty unless there are field-level problems. It holds at most 100; with more, `message` gives the total. `field` is the location joined with dots. Errors never echo the submitted value or a stack trace.
 
 | Status | `code` | Meaning |
 |---|---|---|

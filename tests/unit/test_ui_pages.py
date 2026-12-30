@@ -619,7 +619,7 @@ def test_deleting_a_dataset_says_what_else_goes_and_needs_a_second_click(api):
     warning = next(plain(w.value) for w in at.warning if "search index" in w.value)
     assert "2 documents, 5 questions" in warning
     assert "6 experiment(s)" in warning
-    at.button(key="delete-dataset").click().run()
+    at.button(key=f"delete-dataset-{uid('dataset')}").click().run()
     assert ("DELETE", f"/datasets/{uid('dataset')}", b"") in api.calls
 
 

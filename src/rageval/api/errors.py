@@ -7,6 +7,7 @@ from rageval.contracts import ErrorDetail, ErrorOut
 from rageval.services.errors import DEPENDENCY_ERRORS, DEPENDENCY_MESSAGE, LLMError, ServiceError
 
 _INVALID = "The request is not valid."
+_MAX_DETAILS = 100  # A large import can have hundreds of thousands of problems.
 _STATUS = {
     "not_found": 404,
     "conflict": 409,
@@ -36,7 +37,10 @@ def add_error_handlers(app: FastAPI) -> None:
 def error_response(
     status: int, code: str, message: str, details: list[ErrorDetail] | None = None
 ) -> JSONResponse:
-    body = ErrorOut(code=code, message=message, details=details or [])
+    details = details or []
+    if len(details) > _MAX_DETAILS:
+        message += f" It has {len(details)} problems. These are the first {_MAX_DETAILS}."
+    body = ErrorOut(code=code, message=message, details=details[:_MAX_DETAILS])
     return JSONResponse(body.model_dump(), status)
 
 

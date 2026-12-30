@@ -405,6 +405,15 @@ def test_every_wrong_quote_is_reported(client):
     assert client.get(f"{API}/datasets/{dataset_id}/questions").json() == []
 
 
+def test_a_flood_of_problems_is_cut_short(client):
+    dataset_id = new_dataset(client)
+    evidence = [{"document": "missing", "quote": str(i)} for i in range(50)]
+    questions = [{"text": str(i), "evidence": evidence} for i in range(3)]
+    error = check(ask(client, dataset_id, *questions), 422, "validation_error")
+    assert len(error["details"]) == 100
+    assert "150 problems" in error["message"]
+
+
 def test_duplicate_questions(client):
     dataset_id = new_dataset(client)
     assert ask(client, dataset_id, {"text": "a"}).status_code == 201

@@ -66,7 +66,7 @@ Citation accuracy aside, answer metrics have two possible providers:
 
 The heuristics compare words, not meaning. For the reference "27 days per calendar year.", the wrong answer "28 days per calendar year." scores 0.80. The correct full sentence "Permanent employees receive 27 days of paid annual leave per calendar year." scores only 0.59.
 
-The mock generator copies sentences from the retrieved text. In mock mode, faithfulness is therefore close to 1 and hallucination close to 0 whatever the pipeline does. Use the retrieval metrics and citation accuracy to compare pipelines there.
+The mock generator copies sentences from the retrieved text. In mock mode, faithfulness is therefore close to 1 and hallucination close to 0 whatever the pipeline does. The mock's fixed sentence for "nothing found" claims nothing, so it scores 1 and 0 too. Use the retrieval metrics and citation accuracy to compare pipelines there.
 
 If a judge call fails, that score is `n/a` with the reason. The platform does not replace it with a heuristic one. The platform does not record the judge model, so do not compare judged scores from before and after a change of `JUDGE_MODEL`.
 

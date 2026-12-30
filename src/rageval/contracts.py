@@ -153,6 +153,10 @@ class StageTimings(Frozen):
         return self.embed_ms + self.search_ms + self.rerank_ms + self.generate_ms
 
 
+# What the mock answers when no sentence fits. It claims nothing, so it cannot be unsupported.
+NOTHING_FOUND = "No relevant information was found in the retrieved documents."
+
+
 class Answer(Frozen):
     text: str
     citations: list[int] = Field([], description="Ranks of the retrieved chunks the answer cites")

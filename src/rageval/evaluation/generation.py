@@ -12,7 +12,14 @@ from statistics import fmean
 from typing import Literal, Protocol
 
 from rageval.config import Settings
-from rageval.contracts import GENERATION_METRICS, MetricScore, PipelineOutput, Question, ScoreProvider
+from rageval.contracts import (
+    GENERATION_METRICS,
+    NOTHING_FOUND,
+    MetricScore,
+    PipelineOutput,
+    Question,
+    ScoreProvider,
+)
 from rageval.evaluation.retrieval import NO_GOLD, relevant_gold
 
 logger = logging.getLogger(__name__)
@@ -119,6 +126,10 @@ def _tokens(text: str) -> list[str]:
 
 def _support(answer: str, contexts: list[str]) -> list[float]:
     """For each sentence of the answer, the share of its content words found in the retrieved text."""
+    # shortcut: only the mock's own sentence counts as "nothing found". A real LLM words it in many ways and
+    # gets a low score for it, use a live judge when that starts to matter.
+    if answer == NOTHING_FOUND:
+        return [1.0]
     known = {token for text in contexts for token in _tokens(text)}
     sentences = [set(_tokens(s)) - _STOP_WORDS for s in _SENTENCE_END.split(answer)]
     shares = [len(words & known) / len(words) for words in sentences if words]

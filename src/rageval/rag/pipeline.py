@@ -3,14 +3,13 @@ from collections.abc import Sequence
 from time import perf_counter
 
 from rageval.config import Settings
-from rageval.contracts import Answer, PipelineConfig, PipelineOutput, RetrievedChunk
+from rageval.contracts import NOTHING_FOUND, Answer, PipelineConfig, PipelineOutput, RetrievedChunk
 from rageval.rag.chunking import sentence_ends
 from rageval.rag.embedding import embed_dense, embed_sparse
 from rageval.rag.index import VectorIndex
 from rageval.rag.llm import LLMClient
 from rageval.rag.rerank import rerank
 
-NOTHING_FOUND = "No relevant information was found in the retrieved documents."
 MOCK_SENTENCES = 3
 _CITATION = re.compile(r" ?\[(\d+)\]")
 _HEADING = re.compile(r"^#+ .*$", re.MULTILINE)  # Repeats the question's words but answers nothing.

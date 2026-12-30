@@ -3,7 +3,6 @@
 from unittest.mock import MagicMock
 
 import numpy as np
-import pytest
 from qdrant_client.models import SparseVector
 
 from rageval.config import Settings
@@ -106,7 +105,6 @@ def test_lone_surrogates_from_a_pdf_are_dropped(monkeypatch):
     assert ingest.parse_document("a.pdf", b"") == "ab"
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: an answer that admits it found nothing counts as hallucinated")
 def test_saying_that_nothing_was_found_is_not_a_hallucination(monkeypatch):
     from rageval.rag.pipeline import mock_answer
 
@@ -122,4 +120,4 @@ def test_saying_that_nothing_was_found_is_not_a_hallucination(monkeypatch):
         retrieved=retrieved, answer=mock_answer(question.text, retrieved), timings=StageTimings()
     )
     scores = {s.name: s.value for s in build_judge(SETTINGS).score(question, output)}
-    assert scores["hallucination"] in (None, 0)
+    assert (scores["faithfulness"], scores["hallucination"]) == (1, 0)
