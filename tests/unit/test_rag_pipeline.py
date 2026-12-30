@@ -113,7 +113,7 @@ def test_run_live(no_models, monkeypatch):
         def __init__(self, settings):
             pass
 
-        def wait_turn(self):
+        def wait_turn(self, model):
             time.sleep(0.05)
 
         def chat(self, messages, **options):

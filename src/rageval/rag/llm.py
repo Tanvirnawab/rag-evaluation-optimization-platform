@@ -10,9 +10,20 @@ from rageval.config import Settings
 
 MAX_RETRIES = 2
 
-# Shared by all clients of this process, because the provider counts them together.
+# Shared by all clients of this process. Providers count the requests of each model separately.
 _turn_lock = threading.Lock()
-_next_turn = 0.0
+_next_turns: dict[str, float] = {}
+
+
+def reserve_turn(model: str, settings: Settings) -> float:
+    """Book the next free request to a model and return the seconds to wait for it."""
+    if not settings.llm_requests_per_minute:
+        return 0.0
+    with _turn_lock:
+        now = monotonic()
+        turn = max(now, _next_turns.get(model, 0.0))
+        _next_turns[model] = turn + 60 / settings.llm_requests_per_minute
+    return turn - now
 
 
 class LLMError(RuntimeError):
@@ -32,7 +43,7 @@ class LLMClient:
             raise LLMError("LLM_API_KEY is not set")
         self._model = settings.llm_model
         self._timeout_s = settings.llm_timeout_s
-        self._interval_s = 60 / rpm if (rpm := settings.llm_requests_per_minute) else 0.0
+        self._settings = settings
         self._client = OpenAI(
             api_key=settings.llm_api_key.get_secret_value(),
             base_url=settings.llm_base_url,
@@ -40,13 +51,9 @@ class LLMClient:
             max_retries=MAX_RETRIES,
         )
 
-    def wait_turn(self) -> None:
+    def wait_turn(self, model: str | None = None) -> None:
         """Keep to LLM_REQUESTS_PER_MINUTE. Not part of `chat`, so that callers can time the answer alone."""
-        global _next_turn
-        with _turn_lock:
-            turn = max(monotonic(), _next_turn)
-            _next_turn = turn + self._interval_s
-        sleep(max(0.0, turn - monotonic()))
+        sleep(reserve_turn(model or self._model, self._settings))
 
     def chat(
         self,

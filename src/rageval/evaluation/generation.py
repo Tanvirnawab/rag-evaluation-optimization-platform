@@ -1,15 +1,19 @@
 """Scores for generated answers. The definitions are in docs/architecture.md, "Metric semantics"."""
 
 import asyncio
+import json
 import logging
 import os
 import re
+import time
 from collections import Counter
 from collections.abc import Callable
 from importlib.util import find_spec
 from math import hypot, isfinite
 from statistics import fmean
 from typing import Literal, Protocol
+
+import httpx
 
 from rageval.config import Settings
 from rageval.contracts import (
@@ -21,6 +25,7 @@ from rageval.contracts import (
     ScoreProvider,
 )
 from rageval.evaluation.retrieval import NO_GOLD, relevant_gold
+from rageval.rag.llm import MAX_RETRIES, reserve_turn
 
 logger = logging.getLogger(__name__)
 
@@ -172,10 +177,13 @@ def _heuristic_relevancy(settings: Settings) -> Scorer:
 
 def _ragas_scorers(settings: Settings) -> dict[str, Scorer]:
     os.environ["RAGAS_DO_NOT_TRACK"] = "true"  # read once, when RAGAS is first used
-    from openai import AsyncOpenAI
+    from openai import AsyncOpenAI, DefaultAsyncHttpxClient
     from ragas.embeddings import OpenAIEmbeddings
     from ragas.llms import llm_factory
     from ragas.metrics.collections import AnswerCorrectness, AnswerRelevancy, Faithfulness
+
+    async def wait_turn(request: httpx.Request) -> None:
+        await asyncio.sleep(reserve_turn(json.loads(request.content)["model"], settings))
 
     def run(metric_type: type, sample: dict[str, object]) -> float:
         async def call() -> float:
@@ -184,7 +192,9 @@ def _ragas_scorers(settings: Settings) -> dict[str, Scorer]:
                 base_url=settings.llm_base_url,
                 api_key=_key(settings),
                 timeout=settings.llm_timeout_s,
-                max_retries=1,
+                max_retries=MAX_RETRIES,
+                # At this level because RAGAS decides itself how many requests a score takes.
+                http_client=DefaultAsyncHttpxClient(event_hooks={"request": [wait_turn]}),
             ) as client:
                 # The default of 1024 tokens cuts off the verdicts for a long answer.
                 parts = {"llm": llm_factory(_model(settings), client=client, max_tokens=4096)}
@@ -238,6 +248,8 @@ def _deepeval_hallucination(settings: Settings) -> Scorer:
         if not contexts:
             raise _NotApplicable(_NOTHING_RETRIEVED)
         metric = HallucinationMetric(model=model, eval_mode="llm", include_reason=False, async_mode=False)
+        # Before the call, or the wait would use up DeepEval's own time limit.
+        time.sleep(reserve_turn(_model(settings), settings))
         metric.measure(
             LLMTestCase(input=question.text, actual_output=answer, context=contexts), _show_indicator=False
         )

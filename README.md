@@ -96,7 +96,7 @@ Then create a pipeline with the generator **OpenAI-compatible LLM**. **Overview*
 Before you start, know that:
 
 - **Data leaves your machine.** The provider receives the questions, the retrieved text, the answers and the reference answers.
-- **Free tiers are slow.** Keep `LLM_REQUESTS_PER_MINUTE` below your provider's limit, or experiments stop with HTTP 429. It does not slow down the judge, which needs several calls per question.
+- **Free tiers are slow.** Keep `LLM_REQUESTS_PER_MINUTE` below your provider's limit, or experiments stop with HTTP 429.
 - **Judge calls cost money.** With a key and `INSTALL_JUDGES=1`, the LLM judges every experiment, also those with the mock generator. The reported cost covers answer generation only.
 - **The dashboard shows costs as `n/a` until you set prices.** The API reports 0. One price pair applies to every model, so it must match `LLM_MODEL`.
 - **Two RAGAS metrics need embeddings** from the same endpoint. Set `JUDGE_EMBEDDING_MODEL` if yours has another model name.

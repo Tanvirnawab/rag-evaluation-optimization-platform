@@ -50,7 +50,7 @@ class RagPipeline:
             retrieved = rerank(question, retrieved, self._config.retrieval, self._settings)
             rerank_ms = (perf_counter() - started) * 1000
         if self._llm:
-            self._llm.wait_turn()
+            self._llm.wait_turn(self._config.generation.model)
         started = perf_counter()
         answer = self._live_answer(question, retrieved) if self._llm else mock_answer(question, retrieved)
         generate_ms = (perf_counter() - started) * 1000

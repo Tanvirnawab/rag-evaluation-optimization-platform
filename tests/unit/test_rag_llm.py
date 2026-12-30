@@ -59,19 +59,20 @@ def test_turns_are_spread_over_the_minute(monkeypatch):
     now, slept = [100.0], []
     monkeypatch.setattr(llm_module, "monotonic", lambda: now[0])
     monkeypatch.setattr(llm_module, "sleep", slept.append)
-    monkeypatch.setattr(llm_module, "_next_turn", 0.0)
+    monkeypatch.setattr(llm_module, "_next_turns", {})
     paced = Settings(_env_file=None, llm_api_key=KEY, llm_requests_per_minute=12)
     for _ in range(3):
         LLMClient(paced).wait_turn()  # a new client for each experiment must not start a new count
+    LLMClient(paced).wait_turn("another-model")
     now[0] += 60
     LLMClient(paced).wait_turn()
-    assert slept == [0, 5, 10, 0]
+    assert slept == [0, 5, 10, 0, 0]
 
 
 def test_without_a_limit_nothing_waits(monkeypatch):
     slept = []
     monkeypatch.setattr(llm_module, "sleep", slept.append)
-    monkeypatch.setattr(llm_module, "_next_turn", 0.0)
+    monkeypatch.setattr(llm_module, "_next_turns", {})
     llm, _ = client()
     llm.wait_turn()
     llm.wait_turn()

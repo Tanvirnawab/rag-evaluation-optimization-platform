@@ -9,6 +9,7 @@ import json
 import logging
 import os
 from importlib.util import find_spec
+from time import monotonic
 
 import pytest
 
@@ -108,6 +109,22 @@ def test_values_providers_and_requests(workdir):
     assert models == {("/v1/chat/completions", "judge-model"), ("/v1/embeddings", "judge-embedding")}
     # Citation markers are formatting, not claims to verify.
     assert not any("minutes [1]" in json.dumps(r.body) for r in stub.requests)
+
+
+def test_judge_requests_keep_to_the_rate_limit(workdir):
+    times: dict[str, list[float]] = {}
+
+    def reply(body):
+        times.setdefault(body["model"], []).append(monotonic())
+        return judge_reply(body)
+
+    with StubLLM(reply) as stub:
+        scores = score(stub, judge_model="paced-judge", llm_requests_per_minute=300)
+    assert all(scores[name].value is not None for name in LIVE)
+    sent = sorted(times["paced-judge"])
+    assert len(sent) >= 5
+    # 300 per minute is one every 0.2 s. Arrival times jitter a little, so only the average is exact.
+    assert (sent[-1] - sent[0]) / (len(sent) - 1) >= 0.18
 
 
 def test_the_answer_model_judges_when_no_judge_model_is_set(workdir):
