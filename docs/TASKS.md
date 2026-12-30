@@ -5,7 +5,7 @@ A row is `done` only after its check has run and passed on merged code.
 | Phase | Requirement | Owner | Status | Check |
 |---|---|---|---|---|
 | 1 | Architecture, contracts, coding standards | Architecture | done | `tests/unit/test_contracts.py`, `tests/unit/test_sample_data.py` |
-| 1 | PostgreSQL schema and migrations | Infrastructure | todo | |
+| 1 | PostgreSQL schema and migrations | Infrastructure | done | `tests/integration/test_db_*.py` |
 | 1 | Docker Compose, health checks, persistence | Infrastructure | todo | |
 | 2 | Document ingestion (TXT, MD, PDF) | RAG Pipeline | todo | |
 | 2 | Dataset, document and question API | Backend | todo | |
