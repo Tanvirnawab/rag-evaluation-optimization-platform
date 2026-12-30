@@ -1,7 +1,6 @@
 """Experiments, comparison, diagnostics and playground. Models are fakes, except in the last test."""
 
 import csv
-import sys
 import threading
 import time
 from io import StringIO
@@ -434,12 +433,11 @@ def test_different_datasets_are_not_comparable(client):
 
 
 def test_diagnostics(client, monkeypatch, gate):
-    """`rageval.diagnostics` is replaced as a whole, so this does not depend on its rules."""
+    """The rules and the agent are fakes: they have their own tests."""
     diagnose = MagicMock()
     run_agent = MagicMock(return_value=AgentDiagnosis(available=False, reason="no key"))
-    monkeypatch.setitem(sys.modules, "rageval.diagnostics", SimpleNamespace())
-    monkeypatch.setitem(sys.modules, "rageval.diagnostics.rules", SimpleNamespace(diagnose=diagnose))
-    monkeypatch.setitem(sys.modules, "rageval.diagnostics.agent", SimpleNamespace(run_agent=run_agent))
+    monkeypatch.setattr("rageval.services.diagnostics.diagnose", diagnose)
+    monkeypatch.setattr("rageval.services.diagnostics.run_agent", run_agent)
     dataset_id = new_dataset(client, "a", "wait")
     experiment_id = start(client, dataset_id, new_pipeline(client)).json()["id"]
     assert gate.reached.wait(20)
@@ -459,7 +457,7 @@ def test_diagnostics(client, monkeypatch, gate):
             recommendation="r",
             evidence=[{"metric": "recall_at_k", "value": 1, "question_ids": [rows[0].question.id]}],
         )
-        for severity in ("low", "high", "medium")
+        for severity in ("high", "medium", "low")
     ]
 
     response = client.get(url)
