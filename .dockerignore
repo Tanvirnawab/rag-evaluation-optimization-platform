@@ -1,5 +1,6 @@
 # Allow list, so secrets, caches and virtual environments never reach the build context.
 *
+!.streamlit
 !alembic.ini
 !data
 !migrations

@@ -15,6 +15,7 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY data ./data
 COPY src ./src
+COPY .streamlit ./.streamlit
 COPY ui ./ui
 
 USER app
