@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
-# Rebuild both lock files for the Linux image. The judges file is installed together with the first one.
+# Rebuild both lock files for the Linux image. The image installs them together, so the full set is
+# resolved first and the core set must follow its versions.
 set -eu
 compile="uv pip compile pyproject.toml --extra ui -p 3.11 --python-platform linux --no-header --no-annotate -q"
-$compile --upgrade -o requirements.lock
-$compile --upgrade --extra judges -c requirements.lock -o requirements-judges.lock
+rm -f requirements.lock requirements-judges.lock
+$compile --extra judges -o requirements-judges.lock
+$compile -c requirements-judges.lock -o requirements.lock

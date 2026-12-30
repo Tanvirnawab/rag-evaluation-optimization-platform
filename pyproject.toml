@@ -21,7 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = ["streamlit>=1.40", "plotly>=5.24"]
-judges = ["ragas>=0.3", "deepeval>=3.0"]
+judges = ["ragas>=0.4.4", "deepeval>=4.3"]
 dev = ["pytest>=8.3", "ruff>=0.8", "pip-audit>=2.7"]
 
 [build-system]
