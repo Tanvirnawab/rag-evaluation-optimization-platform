@@ -1,4 +1,4 @@
-"""Run five pipelines on the bundled sample dataset through the API and save the comparison report.
+"""Run six pipelines on the bundled sample dataset through the API and save the comparison report.
 
 Needs the running stack (`docker compose up -d`). The experiments stay in the app, so you can open them.
 
@@ -24,6 +24,10 @@ PIPELINES = {
     "Dense, 400": {"chunking": SMALL_CHUNKS},
     "Hybrid, 400": {"chunking": SMALL_CHUNKS, "retrieval": HYBRID},
     "Hybrid + rerank, 400": {"chunking": SMALL_CHUNKS, "retrieval": HYBRID | {"rerank": True}},
+    "Hybrid, sentences 800": {
+        "chunking": {"strategy": "sentence", "chunk_size": 800, "chunk_overlap": 100},
+        "retrieval": HYBRID,
+    },
 }
 
 

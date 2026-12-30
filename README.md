@@ -2,7 +2,7 @@
 
 This platform measures how well a retrieval-augmented generation (RAG) pipeline finds evidence and answers questions, and compares pipelines on the same data. It is for engineers who tune chunking, search, reranking or prompts and want numbers instead of impressions.
 
-![Compare page: three pipelines scored on the sample dataset, with the best value per metric starred](docs/images/compare.png)
+![Compare page: four pipelines scored on the sample dataset, with the best value per metric starred](docs/images/compare.png)
 
 ## What you can do
 
@@ -14,6 +14,29 @@ This platform measures how well a retrieval-augmented generation (RAG) pipeline 
 - Export a comparison as Markdown, JSON or CSV.
 
 The dashboard uses a REST API, so you can script all of this. See the [API contract](docs/api-contract.md).
+
+## Screenshots
+
+Every number in these pictures comes from a real run on the sample dataset.
+
+**Experiments.** Scores of one run with Gemini answers, judged by RAGAS and DeepEval. Two questions failed because the connection dropped, and the page says so.
+
+![Experiments page: retrieval, answer quality, speed and cost of one run](docs/images/experiments.png)
+
+**Diagnostics.** What holds a weak pipeline back, the evidence, and a suggested change.
+
+![Diagnostics page: two high-severity findings with evidence and suggested settings](docs/images/diagnostics.png)
+
+<details>
+<summary>Overview, Datasets and Pipelines</summary>
+
+![Overview page: service status, counts and the latest experiments](docs/images/overview.png)
+
+![Datasets page: the sample dataset and its documents](docs/images/datasets.png)
+
+![Pipelines page: saved pipelines and the form to edit one](docs/images/pipelines.png)
+
+</details>
 
 ## Quick start
 
@@ -118,7 +141,7 @@ Do not use mock-mode answer scores to judge answer quality. The mock copies its 
 
 ## Results
 
-Both tables come from real runs on a laptop CPU. The scripts in `scripts/` reproduce them.
+All numbers come from real runs on a laptop CPU. The scripts in `scripts/` reproduce them.
 
 **SciFact (BEIR), 5,183 documents, 300 test queries, k = 10.** The model card of `bge-small-en-v1.5` publishes an NDCG@10 of 0.7128 for this dataset. The dense run gives 0.7127, so the retrieval metrics here agree with an outside reference.
 
@@ -132,12 +155,15 @@ Both tables come from real runs on a laptop CPU. The scripts in `scripts/` repro
 
 | Pipeline | Recall@5 | MRR | NDCG@5 | Median latency |
 |---|---|---|---|---|
-| Dense, chunks of 800 characters | 0.963 | 0.901 | 0.910 | 19 ms |
-| Dense, 400 | 0.988 | 0.897 | 0.910 | 15 ms |
-| Hybrid, 400 | **1.000** | 0.902 | 0.924 | 17 ms |
-| Hybrid + rerank, 400 | 0.963 | **0.975** | **0.965** | 423 ms |
+| Dense, chunks of 800 characters | 0.963 | 0.901 | 0.910 | 14 ms |
+| Dense, 400 | 0.988 | 0.897 | 0.910 | 14 ms |
+| Hybrid, 400 | **1.000** | 0.902 | 0.924 | 15 ms |
+| Hybrid + rerank, 400 | 0.963 | **0.975** | 0.965 | 371 ms |
+| **Hybrid, sentence chunks of 800** | **1.000** | 0.971 | **0.978** | 16 ms |
 
-Reranking helps on the sample and hurts on SciFact. That is why you should measure on your own data. Other programs ran on the laptop at the same time, so read the latencies as rough values.
+The last row is the result of tuning. With chunks of 400 characters, search ranked two passages 4th, and the reranker pushed them out of the top 5. Of 15 settings tried, all nine with chunks of 800 or more characters found all the evidence. With sentence chunks of 800, the reranker added only 0.004 NDCG and made a question about 45 times slower. Gemini then answered both lost questions correctly. The settings were chosen on the same 40 questions, so expect less on other data.
+
+Reranking raises NDCG for small chunks here and lowers it on SciFact. That is why you should measure on your own data. Other programs ran on the laptop at the same time, so read the latencies as rough values.
 
 **A real LLM against the mock.** The same questions and the pipeline "Hybrid + rerank, 400", answered by `gemini-3.5-flash-lite` on 2026-12-30. One run, no failed questions.
 
