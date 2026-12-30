@@ -125,7 +125,8 @@ def mock_answer(question: str, retrieved: Sequence[RetrievedChunk]) -> Answer:
 
 
 def _content_words(text: str) -> set[str]:
-    return set(_WORD.findall(text.lower())) - _STOPWORDS
+    # Without the plural "s", so that "password" finds "Passwords".
+    return {word.removesuffix("s") for word in _WORD.findall(text.lower()) if word not in _STOPWORDS}
 
 
 def _sentences(text: str) -> list[str]:

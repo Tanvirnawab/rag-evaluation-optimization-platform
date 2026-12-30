@@ -59,6 +59,11 @@ def test_mock_quotes_matching_sentences_once_and_cites_them():
     assert answer == mock_answer("How many days of annual leave do I get?", CHUNKS)
 
 
+def test_mock_matches_plurals():
+    answer = mock_answer("Minimum password length?", retrieved("Passwords have at least 14 characters."))
+    assert answer.citations == [1]
+
+
 def test_mock_does_not_copy_citation_markers_from_documents():
     answer = mock_answer("What do robots weigh?", CHUNKS)
     assert answer.text == "Robots weigh 48 kg. [2]"

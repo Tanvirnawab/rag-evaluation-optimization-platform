@@ -25,9 +25,7 @@ def chunk_document(document: Document, config: ChunkingConfig) -> list[Chunk]:
         end = start + len(body)
         # A window that adds only whitespace to the previous one would be a duplicate.
         if body and (not chunks or end > chunks[-1].end):
-            chunks.append(
-                Chunk(document_id=document.id, index=len(chunks), text=body, start=start, end=end)
-            )
+            chunks.append(Chunk(document_id=document.id, index=len(chunks), text=body, start=start, end=end))
     return chunks
 
 

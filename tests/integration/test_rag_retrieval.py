@@ -128,7 +128,9 @@ def test_right_document_is_in_the_top_five(index, sample, settings, mode):
         first += found[0]
         top += any(found)
         assert [r.rank for r in output.retrieved] == [1, 2, 3, 4, 5]
-        assert [r.score for r in output.retrieved] == sorted((r.score for r in output.retrieved), reverse=True)
+        assert [r.score for r in output.retrieved] == sorted(
+            (r.score for r in output.retrieved), reverse=True
+        )
         assert set(output.answer.citations) <= {1, 2, 3, 4, 5}
     stages = {
         stage: round(sum(getattr(o.timings, stage) for o in outputs) / len(outputs), 1)
