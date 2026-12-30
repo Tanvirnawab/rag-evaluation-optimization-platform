@@ -29,4 +29,4 @@ A row is `done` only after its check has run and passed on merged code.
 | 10 | Real benchmark (SciFact) | Orchestrator | done | `scripts/benchmark_scifact.py`; `docs/benchmarks/scifact.json` |
 | 10 | Security and code-quality review | Orchestrator | done | All product code read; secret scan of the history; `pip-audit` (one open Pillow advisory, see `docs/development.md`); API key tested on the running stack |
 | 10 | README and documentation | Documentation | done | Commands run as written; results from `docs/benchmarks/` |
-| 10 | Fresh clone works; remote matches local | Orchestrator | todo | |
+| 10 | Fresh clone works; remote matches local | Orchestrator | done | Clone from GitHub: image builds, documented set-up installs, unit tests and lint pass |
