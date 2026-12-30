@@ -145,3 +145,7 @@ The full reports are in [docs/benchmarks](docs/benchmarks). Answer scores in the
 - [Deployment](docs/deployment.md): configuration, backup, upgrades, security, troubleshooting
 - [Development](docs/development.md): local set-up, tests, migrations
 - [Architecture](docs/architecture.md) and [API contract](docs/api-contract.md)
+
+## License
+
+[MIT](LICENSE). The libraries and models it installs or downloads have their own licenses.

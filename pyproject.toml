@@ -2,6 +2,7 @@
 name = "rageval"
 version = "0.1.0"
 description = "RAG evaluation and optimization platform"
+license = "MIT"
 requires-python = ">=3.11,<3.13"
 dependencies = [
   "fastapi>=0.115",
@@ -26,7 +27,7 @@ judges = ["ragas>=0.4.4", "deepeval>=4.3.7,<5", "langchain-community<0.4.2"]
 dev = ["pytest>=8.3", "ruff>=0.8", "pip-audit>=2.7"]
 
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
