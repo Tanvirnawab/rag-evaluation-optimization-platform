@@ -148,6 +148,17 @@ Reranking helps on the sample and hurts on SciFact. That is why you should measu
 
 Citation accuracy is exact. The other three are heuristic. They compare words, so they also mark down an LLM that rightly says the passages do not hold the answer. The mock only quotes, so it cannot score badly on the last two.
 
+**The same pipeline judged by an LLM.** A second run with new Gemini answers, scored by RAGAS and DeepEval with `gemini-3.1-flash-lite`:
+
+| Metric | Score | Questions scored |
+|---|---|---|
+| Faithfulness (RAGAS) | 1.000 | 38 of 40 |
+| Answer relevancy (RAGAS) | 0.861 | 37 |
+| Answer correctness (RAGAS) | 0.844 | 37 |
+| Hallucination (DeepEval, lower is better) | 0.011 | 36 |
+
+The connection to Google dropped during this run: two questions have no answer, and four single scores are missing. It took 64 minutes at 12 requests per minute. Do not compare these scores with the heuristic ones above, because they measure different things. The judge can be wrong too: it gave a correct answer about postmortems only 0.47 for correctness.
+
 The full reports are in [docs/benchmarks](docs/benchmarks).
 
 ## Limits
@@ -157,7 +168,7 @@ The full reports are in [docs/benchmarks](docs/benchmarks).
 - Both embedding models are made for English. They read about 256 or 512 tokens of a chunk; keyword search and the reranker see the rest.
 - PDF import reads embedded text only. It has no OCR.
 - An LLM judge can be wrong. Its scores depend on the judge model, and the platform does not record which one you used.
-- The automated tests check the LLM features against a stub server. With a live provider, only Gemini has been tried: answers and the diagnostic agent in the app, RAGAS and DeepEval on two answers.
+- The automated tests check the LLM features against a stub server. With a live provider, only Gemini has been tried.
 
 ## Documentation
 
