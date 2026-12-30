@@ -1,0 +1,126 @@
+# RAG evaluation and optimization platform
+
+This platform measures how well a retrieval-augmented generation (RAG) pipeline finds evidence and answers questions, and compares pipelines on the same data. It is for engineers who tune chunking, search, reranking or prompts and want numbers instead of impressions.
+
+<!-- SCREENSHOT -->
+
+## What you can do
+
+- Upload documents (TXT, Markdown, PDF) and import questions with known evidence.
+- Define pipelines: embedding model, chunking, dense or hybrid search, reranking, and a mock or LLM generator.
+- Run every question of a dataset through a pipeline, and score retrieval, answers, citations, latency and cost.
+- Compare 2 to 10 experiments. The platform names no winner for a metric when the runs are not comparable.
+- Read rule-based findings with their evidence, and turn a suggested change into a new pipeline.
+- Export a comparison as Markdown, JSON or CSV.
+
+The dashboard uses a REST API, so you can script all of this. See the [API contract](docs/api-contract.md).
+
+## Quick start
+
+You need Git and Docker with Compose 2.24 or newer. The memory limits of the running services add up to about 3.3 GB.
+
+```sh
+git clone https://github.com/Tanvirnawab/rag-evaluation-optimization-platform.git
+cd rag-evaluation-optimization-platform
+docker compose up -d --build
+```
+
+Then open <http://127.0.0.1:8501>. The API is at <http://127.0.0.1:8010>, and its interactive reference is at <http://127.0.0.1:8010/docs>.
+
+What happens on the first run:
+
+1. Docker downloads the PostgreSQL and Qdrant images and builds the application image, which takes about 1.3 GB on disk. Expect several minutes, depending on your connection. Later starts reuse the images.
+2. The command returns when the API is healthy and the dashboard has started.
+3. The first experiment downloads the local models it needs from Hugging Face. The default pipeline needs about 65 MB. All models together are about 250 MB. A Docker volume keeps them.
+
+If something does not start, see [troubleshooting](docs/deployment.md#troubleshooting).
+
+## Walkthrough with the sample dataset
+
+The sample holds 12 documents of a fictional robotics company and 40 questions with quoted evidence. You need no LLM key.
+
+1. **Load the data.** On **Overview**, choose **Load the sample dataset**.
+2. **Create two pipelines.** On **Pipelines**, open **New pipeline**. Name the first one `dense` and keep the defaults. For the second one, `hybrid + rerank`, set **Search mode** to `hybrid` and turn on **Rerank candidates**.
+3. **Run two experiments.** On **Experiments**, start one experiment for each pipeline. They run one after the other, and the page shows the progress.
+4. **Compare them.** On **Compare**, select both. A star marks the best value of each metric. Download the report if you want to keep it.
+5. **Look for causes.** On **Diagnostics**, read the findings, open the affected questions, and create a pipeline from a suggested change. If no rule fires, the page says so.
+
+To use your own data, see [how to write a question file](docs/evaluation.md#write-a-question-file).
+
+## How it works
+
+```mermaid
+flowchart LR
+    UI["Streamlit dashboard"] -->|HTTP| API["FastAPI service<br/>and one worker thread"]
+    API --> PG[("PostgreSQL<br/>documents, questions, results")]
+    API --> QD[("Qdrant<br/>vectors")]
+    API --> ONNX["Local embedding and<br/>reranking models"]
+    API -.->|only with a key| LLM["OpenAI-compatible LLM"]
+```
+
+Embedding and reranking run on the CPU inside the API container. [Architecture](docs/architecture.md) describes the modules, the database and the run rules.
+
+## Connect an LLM
+
+Any endpoint that speaks the OpenAI chat completions API can work. Copy `.env.example` to `.env` and set these values:
+
+```sh
+LLM_API_KEY=your-key
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+# USD per million tokens, from your provider's price list
+LLM_INPUT_USD_PER_1M=0
+LLM_OUTPUT_USD_PER_1M=0
+# 1 adds RAGAS and DeepEval, which judge answers with the LLM
+INSTALL_JUDGES=1
+```
+
+Rebuild and restart:
+
+```sh
+docker compose up -d --build
+```
+
+Then create a pipeline with the generator **OpenAI-compatible LLM**. **Overview** shows whether the LLM and the live judge are active.
+
+Before you start, know that:
+
+- **Data leaves your machine.** The provider receives the questions, the retrieved text, the answers and the reference answers.
+- **Judge calls cost money.** With a key and `INSTALL_JUDGES=1`, the LLM judges every experiment, also those with the mock generator. The reported cost covers answer generation only.
+- **The dashboard shows costs as `n/a` until you set prices.** The API reports 0. One price pair applies to every model, so it must match `LLM_MODEL`.
+- **Two RAGAS metrics need embeddings** from the same endpoint. Set `JUDGE_EMBEDDING_MODEL` if yours has another model name.
+- **Some models do not work.** The client sends `max_tokens` and `temperature`, which OpenAI's reasoning models reject.
+
+[Deployment](docs/deployment.md#environment-variables) lists every setting, including a separate judge model and local LLM servers.
+
+## What works without a key
+
+| Part | Without a key |
+|---|---|
+| Retrieval metrics, citation accuracy, latency | Real measurements |
+| Answers | The mock generator quotes sentences from the retrieved text |
+| Faithfulness, relevancy, correctness, hallucination | Heuristic: word overlap and embeddings, not a judgement |
+| Comparison, reports, rule-based diagnostics | All of it |
+| LLM diagnostic agent | Not available |
+
+Do not use mock-mode answer scores to judge answer quality. The mock copies its text from the sources, so its faithfulness is high by design. [Evaluation](docs/evaluation.md#heuristic-and-llm-judged-scores) explains the difference.
+
+## Results
+
+<!-- RESULTS -->
+
+## Limits
+
+- Experiments run one at a time, in one API process.
+- The dashboard has no login and there are no user accounts. All ports listen on `127.0.0.1` only. Read [how to expose it safely](docs/deployment.md#expose-it-beyond-localhost) before you change that.
+- Both embedding models are made for English. They read about 256 or 512 tokens of a chunk; keyword search and the reranker see the rest.
+- PDF import reads embedded text only. It has no OCR.
+- An LLM judge can be wrong. Its scores depend on the judge model, and the platform does not record which one you used.
+- The tests check the LLM features against a stub server, not against a live provider.
+
+## Documentation
+
+- [Evaluation](docs/evaluation.md): metrics, question files, comparison, diagnostics, benchmarks
+- [Deployment](docs/deployment.md): configuration, backup, upgrades, security, troubleshooting
+- [Development](docs/development.md): local set-up, tests, migrations
+- [Architecture](docs/architecture.md) and [API contract](docs/api-contract.md)
