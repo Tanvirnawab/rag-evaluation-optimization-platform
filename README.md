@@ -19,7 +19,7 @@ The dashboard uses a REST API, so you can script all of this. See the [API contr
 
 Every number in these pictures comes from a real run on the sample dataset.
 
-**Experiments.** Scores of one run with Gemini answers, judged by RAGAS and DeepEval. Two questions failed because the connection dropped, and the page says so.
+**Experiments.** Scores of one run with Gemini answers, judged by RAGAS and DeepEval. The page names the source of every score.
 
 ![Experiments page: retrieval, answer quality, speed and cost of one run](docs/images/experiments.png)
 
@@ -174,16 +174,19 @@ Reranking raises NDCG for small chunks here and lowers it on SciFact. That is wh
 
 Citation accuracy is exact. The other three are heuristic. They compare words, so they also mark down an LLM that rightly says the passages do not hold the answer. The mock only quotes, so it cannot score badly on the last two.
 
-**The same pipeline judged by an LLM.** A second run with new Gemini answers, scored by RAGAS and DeepEval with `gemini-3.1-flash-lite`:
+**Judged by an LLM, before and after tuning.** Gemini answers scored by RAGAS and DeepEval, with `gemini-3.1-flash-lite` as the judge. One run each:
 
-| Metric | Score | Questions scored |
+| Metric | Hybrid + rerank, 400 (2026-12-30) | Hybrid, sentence chunks of 800 (2026-12-31) |
 |---|---|---|
-| Faithfulness (RAGAS) | 1.000 | 38 of 40 |
-| Answer relevancy (RAGAS) | 0.861 | 37 |
-| Answer correctness (RAGAS) | 0.844 | 37 |
-| Hallucination (DeepEval, lower is better) | 0.011 | 36 |
+| Faithfulness (RAGAS) | 1.000 (38 of 40 questions) | 1.000 (40 of 40) |
+| Answer relevancy (RAGAS) | 0.861 (37) | **0.909** (40) |
+| Answer correctness (RAGAS) | 0.844 (37) | **0.906** (40) |
+| Citation accuracy (exact) | 0.947 (38) | **0.988** (40) |
+| Hallucination (DeepEval, lower is better) | 0.011 (36) | **0.000** (40) |
 
-The connection to Google dropped during this run: two questions have no answer, and four single scores are missing. It took 64 minutes at 12 requests per minute. Do not compare these scores with the heuristic ones above, because they measure different things. The judge can be wrong too: it gave a correct answer about postmortems only 0.47 for correctness.
+In the first run the connection to Google dropped: two questions have no answer, and four single scores are missing. The second run is complete. It took 37 minutes at 12 requests per minute, and its answers cost $0.013 at list prices, without the judge. On the questions that both runs scored, correctness rose from 0.844 to 0.903 and relevancy from 0.861 to 0.910. The two questions whose evidence the first pipeline missed explain nearly all of the relevancy gain and about 70% of the correctness gain: their correctness rose from 0.16 and 0.19 to 0.93 and 0.97. Other questions moved both ways, by up to 0.50, although their evidence was found in both runs.
+
+Read these scores with care. The sample is small and easy, the settings were tuned on the same questions, and the judge comes from the same model family as the generator. The judge can also be harsh: "No, the H200 must not be hosed down" is correct, but it got only 0.57 for correctness. The reference answer also names the IP54 rating. Do not compare these scores with the heuristic ones above, because they measure different things.
 
 The full reports are in [docs/benchmarks](docs/benchmarks).
 

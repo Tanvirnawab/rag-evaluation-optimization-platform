@@ -12,10 +12,10 @@ A row is `done` only after its check has run and passed on merged code.
 | 3 | Chunking: fixed, recursive, sentence | RAG Pipeline | done | `tests/unit/test_rag_chunking.py` |
 | 3 | Embeddings and Qdrant index | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
 | 3 | Dense, hybrid and reranked retrieval | RAG Pipeline | done | `tests/integration/test_rag_retrieval.py` |
-| 3 | Generation: mock and OpenAI-compatible | RAG Pipeline | done | `tests/unit/test_rag_pipeline.py`, `tests/unit/test_rag_llm.py` (no live provider) |
+| 3 | Generation: mock and OpenAI-compatible | RAG Pipeline | done | `tests/unit/test_rag_pipeline.py`, `tests/unit/test_rag_llm.py`; live run: `docs/benchmarks/sample-gemini-judged-tuned.json` |
 | 4 | Recall@K, Precision@K, MRR, NDCG | Evaluation | done | `tests/unit/test_eval_retrieval.py` |
-| 5 | RAGAS: faithfulness, relevancy, correctness | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server, no live provider) |
-| 5 | DeepEval: hallucination | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server, no live provider) |
+| 5 | RAGAS: faithfulness, relevancy, correctness | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server); live run: `docs/benchmarks/sample-gemini-judged-tuned.json` |
+| 5 | DeepEval: hallucination | Evaluation | done | `tests/integration/test_eval_judges.py` (stub server); live run: `docs/benchmarks/sample-gemini-judged-tuned.json` |
 | 5 | Heuristic scores for mock mode | Evaluation | done | `tests/unit/test_eval_generation.py` |
 | 5 | Citation accuracy | Evaluation | done | `tests/unit/test_eval_generation.py` |
 | 5 | Latency and cost | Evaluation | done | `tests/unit/test_eval_aggregate.py` |

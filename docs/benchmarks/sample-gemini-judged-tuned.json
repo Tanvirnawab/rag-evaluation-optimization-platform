@@ -1,0 +1,97 @@
+{
+  "name": "Tuned, Gemini, judged",
+  "dataset_name": "Halden Robotics (sample)",
+  "dataset_version": 1,
+  "question_set_hash": "2b6f8412763c8dc0",
+  "config": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "chunking": {
+      "strategy": "sentence",
+      "chunk_size": 800,
+      "chunk_overlap": 100
+    },
+    "retrieval": {
+      "mode": "hybrid",
+      "top_k": 5,
+      "candidate_k": 20,
+      "rerank": false,
+      "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2"
+    },
+    "generation": {
+      "provider": "openai",
+      "model": "gemini-3.5-flash-lite",
+      "temperature": 0.0,
+      "max_tokens": 512
+    }
+  },
+  "started_at": "2026-12-31T10:36:31.075452Z",
+  "finished_at": "2026-12-31T11:13:41.131431Z",
+  "summary": {
+    "question_count": 40,
+    "failed_count": 0,
+    "metrics": {
+      "mrr": {
+        "mean": 0.9708333333333334,
+        "n": 40,
+        "provider": "exact"
+      },
+      "ndcg_at_k": {
+        "mean": 0.9782732438392865,
+        "n": 40,
+        "provider": "exact"
+      },
+      "recall_at_k": {
+        "mean": 1.0,
+        "n": 40,
+        "provider": "exact"
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "n": 40,
+        "provider": "ragas"
+      },
+      "hallucination": {
+        "mean": 0.0,
+        "n": 40,
+        "provider": "deepeval"
+      },
+      "precision_at_k": {
+        "mean": 0.21000000000000002,
+        "n": 40,
+        "provider": "exact"
+      },
+      "answer_relevancy": {
+        "mean": 0.9094329554974155,
+        "n": 40,
+        "provider": "ragas"
+      },
+      "citation_accuracy": {
+        "mean": 0.9875,
+        "n": 40,
+        "provider": "exact"
+      },
+      "answer_correctness": {
+        "mean": 0.9062729527344804,
+        "n": 40,
+        "provider": "ragas"
+      }
+    },
+    "latency": {
+      "p50_ms": 3179.1719359971466,
+      "p95_ms": 5272.1874538041375,
+      "stage_mean_ms": {
+        "embed_ms": 48.64360465071513,
+        "rerank_ms": 0.0,
+        "search_ms": 73.5136998748203,
+        "generate_ms": 3056.472617700638
+      }
+    },
+    "cost_usd": 0.013084599999999998,
+    "prompt_tokens": 36657,
+    "completion_tokens": 835
+  },
+  "judge": {
+    "model": "gemini-3.1-flash-lite",
+    "embedding_model": "gemini-embedding-001"
+  }
+}
