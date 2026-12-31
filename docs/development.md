@@ -86,7 +86,8 @@ python -m pytest                                     # everything
 
 - Integration tests create their own database and collections, and delete them afterwards. Your data stays as it is.
 - If PostgreSQL or Qdrant is not reachable, integration tests are skipped. Set `REQUIRE_SERVICES=1` to make them fail instead, for example in CI.
-- Tests ignore the API and LLM keys in your `.env`, so they cost nothing.
+- Unit, integration, model and judge tests ignore the API and LLM keys in your `.env`, so they cost nothing.
+- The `e2e` tests use the running stack with its settings. If the stack has an LLM key and `INSTALL_JUDGES=1`, the LLM judges score every test question. That uses your quota, and on a free tier the tests can run into their time limit. To avoid it, empty `LLM_API_KEY` in `.env` and run `docker compose up -d` before the tests. Put the key back and run it again afterwards.
 
 ## Lint and format
 
